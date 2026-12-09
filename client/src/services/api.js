@@ -1,5 +1,20 @@
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
+/**
+ * Static-host mode (GitHub Pages without a deployed backend): there is no
+ * same-origin API, so requests would only produce 405 console errors.
+ * Detect that case and fail cleanly in-process instead of fetching.
+ */
+export const API_OFFLINE = !API_BASE
+  && typeof window !== 'undefined'
+  && window.location.hostname.endsWith('github.io');
+
+const offlineError = () => {
+  const e = new Error('Live backend is not connected to this static preview yet.');
+  e.offline = true;
+  return e;
+};
+
 export const apiUrl = path => `${API_BASE}${path}`;
 
 async function parse(res) {
@@ -11,10 +26,12 @@ async function parse(res) {
 }
 
 export async function apiGet(path) {
+  if (API_OFFLINE) throw offlineError();
   return parse(await fetch(apiUrl(path), { credentials: 'include' }));
 }
 
 export async function apiSend(path, { method = 'GET', body, isForm = false } = {}) {
+  if (API_OFFLINE) throw offlineError();
   const res = await fetch(apiUrl(path), {
     method,
     credentials: 'include',
@@ -26,6 +43,7 @@ export async function apiSend(path, { method = 'GET', body, isForm = false } = {
 
 /** Upload with progress (0-100 callbacks) via XMLHttpRequest. */
 export function apiUpload(path, formData, onProgress) {
+  if (API_OFFLINE) return Promise.reject(offlineError());
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', apiUrl(path));

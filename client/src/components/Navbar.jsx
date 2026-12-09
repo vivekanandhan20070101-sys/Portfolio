@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Github, Linkedin, FileDown } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { apiUrl } from '../services/api';
@@ -19,6 +19,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { profile, resumeMeta } = usePortfolio();
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -32,12 +33,16 @@ export default function Navbar() {
   const go = (e, link) => {
     if (!link.section) return;
     e.preventDefault();
-    const scroll = () => document.getElementById(link.section)?.scrollIntoView({ behavior: 'smooth' });
-    if (location.pathname !== '/') {
-      window.location.hash = `#${link.section}`;
-      setTimeout(scroll, 350);
-    } else scroll();
     setOpen(false);
+    if (link.section === 'home') {
+      navigate('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    // Router navigation to Home + hash; Home's hash effect performs the
+    // scroll. Works from any page (previously hash-only changes on subpages
+    // silently did nothing).
+    navigate({ pathname: '/', hash: `#${link.section}` });
   };
 
   return (

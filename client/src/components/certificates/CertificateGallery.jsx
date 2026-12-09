@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Award, ArrowRight } from 'lucide-react';
 import CertificateCard from './CertificateCard';
 import CertificateSearch from './CertificateSearch';
 import CertificateFilters from './CertificateFilters';
-import { apiGet } from '../../services/api';
+import { apiGet, API_OFFLINE } from '../../services/api';
 
 /**
  * Fully database-driven certificate catalog: search, dynamic filters
@@ -36,7 +36,9 @@ export default function CertificateGallery({ embedded = false }) {
       const data = await apiGet(`/api/certificates?${params}`);
       setResult(data);
     } catch (e) {
-      setError('Certificates could not be loaded right now. Please try again shortly.');
+      setError(API_OFFLINE
+        ? 'Live certificate data needs the backend API, which is not connected to this static preview yet. The rest of the portfolio works — deploy the server and set API_URL to enable the live catalog.'
+        : 'Certificates could not be loaded right now. Please try again shortly.');
     } finally { setLoading(false); }
   }, [filters, embedded]);
 

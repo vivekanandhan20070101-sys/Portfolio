@@ -23,12 +23,19 @@ const check = (name, cond, extra = '') => {
 
 const { connectDB, disconnectDB } = await import('../config/db.js');
 const { seedDefaults } = await import('../services/seedDefaults.js');
-const { Admin } = await import('../models/index.js');
+const { Admin, Certificate, ContactMessage, Resume } = await import('../models/index.js');
 const bcrypt = (await import('bcryptjs')).default;
 const app = (await import('../app.js')).default;
 
 await connectDB();
 await seedDefaults();
+// Deterministic start even on the persistent dev DB: clear test-owned data.
+await Promise.all([
+  Certificate.deleteMany({}),
+  ContactMessage.deleteMany({}),
+  Resume.deleteMany({}),
+  Admin.deleteOne({ email: 'smoke-admin@example.com' }),
+]);
 const server = app.listen(0);
 const BASE = `http://127.0.0.1:${server.address().port}`;
 console.log(`[test] API on ${BASE}`);
@@ -159,7 +166,16 @@ try {
   console.error('[test] crashed:', err);
   failures++;
 } finally {
+  // Cleanup so repeated runs against the persistent dev DB stay green.
+  try {
+    await Promise.all([
+      Certificate.deleteMany({}),
+      ContactMessage.deleteMany({ email: 'visitor@example.com' }),
+      Admin.deleteOne({ email: 'smoke-admin@example.com' }),
+    ]);
+  } catch { /* best effort */ }
   server.close();
+  await new Promise(r => setTimeout(r, 1200)); // let WiredTiger flush before mongod stops
   await disconnectDB();
 }
 

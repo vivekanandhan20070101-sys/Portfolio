@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck, Clock3, ExternalLink, Download, Expand, Building2, CalendarDays, Hash, Tag } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import CertificatePreview from '../components/certificates/CertificatePreview';
-import { apiGet, apiUrl, fmtDate } from '../services/api';
+import { apiGet, apiUrl, fmtDate, API_OFFLINE } from '../services/api';
 
 export default function CertificateDetails() {
   const { id } = useParams();
@@ -14,7 +14,7 @@ export default function CertificateDetails() {
   useEffect(() => {
     apiGet(`/api/certificates/${id}`)
       .then(c => { setCert(c); document.title = `${c.title} — Certificate | Vivekanandhan S.`; })
-      .catch(() => setError('This certificate could not be found. It may be unpublished.'));
+      .catch(() => setError(API_OFFLINE ? 'Live certificate data needs the backend API, which is not connected to this static preview yet.' : 'This certificate could not be found. It may be unpublished.'));
   }, [id]);
 
   if (error) return (

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { PortfolioProvider } from './context/PortfolioContext';
 import { AuthProvider } from './context/AuthContext';
@@ -16,7 +16,9 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  if (pathname !== '/') window.scrollTo({ top: 0 });
+  useEffect(() => {
+    if (pathname !== '/') window.scrollTo({ top: 0 });
+  }, [pathname]);
   return null;
 }
 

@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Loader2, Github, 
 import SectionHeading from './SectionHeading';
 import Reveal from './Reveal';
 import { usePortfolio } from '../context/PortfolioContext';
-import { apiSend } from '../services/api';
+import { apiSend, API_OFFLINE } from '../services/api';
 
 export default function Contact() {
   const { profile } = usePortfolio();
@@ -20,7 +20,12 @@ export default function Contact() {
       setState({ status: 'ok', text: d.message || 'Message sent. Thank you!' });
       setForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (err) {
-      setState({ status: 'error', text: err.message || 'Something went wrong. Please try again.' });
+      setState({
+        status: 'error',
+        text: API_OFFLINE
+          ? `The backend is not connected to this static preview, so the form can't send yet. Please email directly at ${profile.email}.`
+          : (err.message || 'Something went wrong. Please try again.'),
+      });
     }
   };
 

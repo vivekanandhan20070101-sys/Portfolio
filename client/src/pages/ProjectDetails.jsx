@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Github, ExternalLink, Hammer, Info } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import { STATUS_STYLES } from '../components/ProjectCard';
-import { apiGet, apiUrl } from '../services/api';
+import { apiGet, apiUrl, API_OFFLINE } from '../services/api';
 
 export default function ProjectDetails() {
   const { key } = useParams();
@@ -13,7 +13,7 @@ export default function ProjectDetails() {
   useEffect(() => {
     apiGet(`/api/projects/${key}`)
       .then(p => { setProject(p); document.title = `${p.title} — Vivekanandhan S.`; })
-      .catch(() => setError('This project could not be found.'));
+      .catch(() => setError(API_OFFLINE ? 'Live project data needs the backend API, which is not connected to this static preview yet.' : 'This project could not be found.'));
   }, [key]);
 
   if (error) return (

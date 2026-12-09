@@ -25,19 +25,18 @@ export default function CertificateAdminDashboard({ notify, onChanged }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const save = async (fd, isEdit) => {
+  const save = async fd => {
     setBusy(true); setProgress(0);
     try {
-      if (isEdit) await apiUpload(`/api/admin/certificates/${mode._id}`, fd, setProgress).catch(() => { throw new Error('Update failed'); });
-      else await apiUpload('/api/admin/certificates', fd, setProgress);
-      notify(isEdit ? 'Certificate updated.' : 'Certificate added.', 'success');
+      await apiUpload('/api/admin/certificates', fd, setProgress);
+      notify('Certificate added.', 'success');
       setMode(null); await load(); onChanged?.();
     } catch (e) {
       notify(e.message || 'Save failed', 'error');
     } finally { setBusy(false); setProgress(null); }
   };
 
-  // apiUpload is POST-only; edits go through POST override helper below.
+  // apiUpload is POST-only; edits use the PUT helper below.
   const saveEdit = async fd => {
     setBusy(true); setProgress(0);
     try {
@@ -71,7 +70,7 @@ export default function CertificateAdminDashboard({ notify, onChanged }) {
     return (
       <div>
         <h3 className="mb-4 font-display text-xl font-bold text-white">Add certificate</h3>
-        <AddCertificateForm onSubmit={fd => save(fd, false)} onCancel={() => setMode(null)} busy={busy} progress={progress} />
+        <AddCertificateForm onSubmit={save} onCancel={() => setMode(null)} busy={busy} progress={progress} />
       </div>
     );
   }

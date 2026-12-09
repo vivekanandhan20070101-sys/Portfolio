@@ -76,9 +76,8 @@ export default function Chatbot() {
     return "I don't have that information in this portfolio. You can ask Vivekanandhan directly at " + p.email + '.';
   };
 
-  const send = e => {
-    e.preventDefault();
-    const text = input.trim();
+  const sendText = raw => {
+    const text = raw.trim();
     if (!text || busy) return;
     setMessages(m => [...m, { from: 'user', text }]);
     setInput('');
@@ -87,6 +86,11 @@ export default function Chatbot() {
       setMessages(m => [...m, { from: 'bot', text: answer(text) }]);
       setBusy(false);
     }, 450);
+  };
+
+  const send = e => {
+    e.preventDefault();
+    sendText(input);
   };
 
   const quick = ['Who is Vivekanandhan?', 'What are his skills?', 'His projects?', 'How to contact him?', 'Certificates?'];
@@ -125,7 +129,7 @@ export default function Chatbot() {
 
           <div className="flex flex-wrap gap-1.5 px-4 pb-2">
             {quick.map(q => (
-              <button key={q} type="button" onClick={() => { setInput(q); }} className="rounded-full border border-teal/30 px-2.5 py-1 text-[11px] text-soft transition hover:border-gold hover:text-gold">{q}</button>
+              <button key={q} type="button" onClick={() => sendText(q)} className="rounded-full border border-teal/30 px-2.5 py-1 text-[11px] text-soft transition hover:border-gold hover:text-gold">{q}</button>
             ))}
           </div>
 

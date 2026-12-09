@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Hero from '../components/Hero';
 import About from '../components/About';
 import Skills from '../components/Skills';
@@ -11,14 +12,18 @@ import SectionHeading from '../components/SectionHeading';
 import Reveal from '../components/Reveal';
 
 export default function Home() {
+  const loc = useLocation();
   useEffect(() => {
     document.title = 'Vivekanandhan S. — Aspiring Software Developer';
-    if (location.hash) {
-      const id = location.hash.slice(1);
-      const t = setTimeout(() => document.getElementById(id)?.scrollIntoView(), 80);
+    if (loc.hash) {
+      const id = loc.hash.slice(1);
+      const t = setTimeout(
+        () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }),
+        80,
+      );
       return () => clearTimeout(t);
     }
-  }, []);
+  }, [loc.hash]);
 
   return (
     <>

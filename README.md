@@ -85,7 +85,7 @@ portfolio final/
 
 ## 3. Database setup (MongoDB)
 
-**Option A — zero setup (development):** leave `MONGODB_URI` empty in `server/.env`. The server automatically starts an **in-memory MongoDB** (`mongodb-memory-server`, downloads a local binary on first run). Great for trying the site instantly — but **data resets when the server restarts**. You’ll see a console warning saying so.
+**Option A — zero setup (development):** leave `MONGODB_URI` empty in `server/.env`. The server automatically starts a local MongoDB binary (`mongodb-memory-server`, downloads on first run) with **persistent data in `server/data/db`** (git-ignored), so accounts/content survive restarts. Note: only one mongod can use that path — stop the dev server before running `npm run seed:admin`. You’ll see a console note explaining the fallback.
 
 **Option B — MongoDB Atlas (recommended for real use):**
 

@@ -8,9 +8,22 @@ export const escapeRegex = (s = '') => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const cleanStr = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export const cleanArr = (v, maxItems = 30, maxLen = 120) =>
-  (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [])
-    .map(x => String(x).trim().slice(0, maxLen)).filter(Boolean).slice(0, maxItems);
+export const cleanArr = (v, maxItems = 30, maxLen = 120) => {
+  let arr = v;
+  if (typeof v === 'string') {
+    const t = v.trim();
+    // Admin forms may send JSON arrays ("[\"a\",\"b\"]") -- parse those properly
+    // instead of splitting on commas and keeping brackets/quotes.
+    if (t.startsWith('[')) {
+      try { arr = JSON.parse(t); } catch { arr = v.split(','); }
+    } else {
+      arr = v.split(',');
+    }
+  }
+  return (Array.isArray(arr) ? arr : [])
+    .map(x => String(x).replace(/^[\s\[\]"']+|[\s\[\]"']+$/g, '').trim().slice(0, maxLen))
+    .filter(Boolean).slice(0, maxItems);
+};
 
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 export const cleanUrl = (v = '') => {
