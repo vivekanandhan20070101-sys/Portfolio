@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import { Admin, Project, Certificate, Skill, Profile, Resume, ContactMessage } from '../models/index.js';
-import { signToken, setAuthCookie, COOKIE_NAME } from '../middleware/auth.js';
+import { signToken, setAuthCookie, cookieOptions } from '../middleware/auth.js';
 import { publicUrl, isImageName, isPdfName } from '../middleware/upload.js';
 import {
   asyncHandler, HttpError, slugify, cleanStr, cleanArr, cleanUrl,
@@ -23,7 +23,7 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const logout = (_req, res) => {
-  res.clearCookie(COOKIE_NAME, { path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+  res.clearCookie('portfolio_admin_token', cookieOptions());
   res.json({ ok: true });
 };
 
