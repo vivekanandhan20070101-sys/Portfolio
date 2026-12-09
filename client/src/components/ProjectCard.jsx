@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Github, ExternalLink, ArrowRight, Hammer } from 'lucide-react';
 import { apiUrl } from '../services/api';
@@ -10,12 +11,13 @@ export const STATUS_STYLES = {
 };
 
 export default function ProjectCard({ project }) {
+  const [imgError, setImgError] = useState(false);
   const detail = `/projects/${project.slug || project._id}`;
   return (
     <article className="glass card-hover group flex h-full flex-col overflow-hidden rounded-3xl">
       <div className="relative h-44 overflow-hidden bg-gradient-to-br from-teal/25 via-card to-gold/15">
-        {project.imageUrl ? (
-          <img src={apiUrl(project.imageUrl)} alt={`${project.title} preview`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+        {project.imageUrl && !imgError ? (
+          <img src={apiUrl(project.imageUrl)} alt={`${project.title} preview`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" onError={() => setImgError(true)} />
         ) : (
           <div className="grid h-full place-items-center text-center">
             <div>

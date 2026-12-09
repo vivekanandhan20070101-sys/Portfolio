@@ -1,15 +1,17 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Clock3, Eye, FileText, Award } from 'lucide-react';
 import { apiUrl, fmtDate, isPdfUrl } from '../../services/api';
 
 export default function CertificateCard({ cert }) {
+  const [imgError, setImgError] = useState(false);
   const thumb = cert.thumbnailUrl || (!isPdfUrl(cert.imageUrl) ? cert.imageUrl : '');
   const verified = cert.verificationStatus === 'Verified';
   return (
     <article className="glass card-hover flex h-full flex-col overflow-hidden rounded-3xl">
       <div className="relative h-40 bg-gradient-to-br from-teal/25 via-card to-gold/15">
-        {thumb ? (
-          <img src={apiUrl(thumb)} alt={`Certificate: ${cert.title}`} className="h-full w-full object-cover" loading="lazy" />
+        {thumb && !imgError ? (
+          <img src={apiUrl(thumb)} alt={`Certificate: ${cert.title}`} className="h-full w-full object-cover" loading="lazy" onError={() => setImgError(true)} />
         ) : (
           <div className="grid h-full place-items-center">
             <span className="grid h-16 w-16 place-items-center rounded-2xl border border-teal/40 bg-teal/10 text-teal">

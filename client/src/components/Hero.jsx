@@ -19,6 +19,7 @@ export default function Hero() {
   const reduce = useReducedMotion();
   const [particleCount, setParticleCount] = useState(120);
   const [glOk, setGlOk] = useState(true);
+  const [photoError, setPhotoError] = useState(false);
 
   useEffect(() => {
     setGlOk(webgl2Available());
@@ -118,8 +119,8 @@ export default function Hero() {
         >
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-teal/40 via-transparent to-gold/40 blur-xl" aria-hidden />
           <div className="glass relative overflow-hidden rounded-[2rem] p-3">
-            {profile.photoUrl ? (
-              <img src={apiUrl(profile.photoUrl)} alt={`Portrait of ${profile.name}`} className="aspect-[4/5] w-full rounded-[1.6rem] object-cover" loading="eager" />
+            {profile.photoUrl && !photoError ? (
+              <img src={apiUrl(profile.photoUrl)} alt={`Portrait of ${profile.name}`} className="aspect-[4/5] w-full rounded-[1.6rem] object-cover" loading="eager" onError={() => setPhotoError(true)} />
             ) : (
               <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-[1.6rem] bg-gradient-to-br from-card to-base text-center">
                 <span className="grid h-24 w-24 place-items-center rounded-full border border-teal/40 bg-teal/10 text-teal"><User size={44} aria-hidden /></span>

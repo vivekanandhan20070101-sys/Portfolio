@@ -10,6 +10,7 @@ export default function CertificateDetails() {
   const [cert, setCert] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState('');
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     apiGet(`/api/certificates/${id}`)
@@ -64,8 +65,8 @@ export default function CertificateDetails() {
         </div>
 
         <button type="button" onClick={() => setShowPreview(true)} className="mt-8 block w-full overflow-hidden rounded-3xl border border-teal/20 text-left" aria-label="Open certificate preview">
-          {(!cert.pdfUrl && cert.imageUrl) ? (
-            <img src={apiUrl(cert.thumbnailUrl || cert.imageUrl)} alt={`Certificate: ${cert.title}`} className="max-h-[480px] w-full bg-black/30 object-contain" />
+          {(!cert.pdfUrl && cert.imageUrl && !imgError) ? (
+            <img src={apiUrl(cert.thumbnailUrl || cert.imageUrl)} alt={`Certificate: ${cert.title}`} className="max-h-[480px] w-full bg-black/30 object-contain" onError={() => setImgError(true)} />
           ) : (
             <span className="grid h-64 place-items-center bg-gradient-to-br from-teal/20 via-card to-gold/15">
               <span className="text-center">

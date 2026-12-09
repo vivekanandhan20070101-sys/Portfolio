@@ -9,6 +9,7 @@ export default function ProjectDetails() {
   const { key } = useParams();
   const [project, setProject] = useState(null);
   const [error, setError] = useState('');
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     apiGet(`/api/projects/${key}`)
@@ -32,8 +33,8 @@ export default function ProjectDetails() {
 
       <Reveal className="mt-6">
         <div className="relative overflow-hidden rounded-3xl border border-teal/20 bg-gradient-to-br from-teal/25 via-card to-gold/15">
-          {project.imageUrl
-            ? <img src={apiUrl(project.imageUrl)} alt={`${project.title} preview`} className="max-h-[420px] w-full object-cover" />
+          {project.imageUrl && !imgError
+            ? <img src={apiUrl(project.imageUrl)} alt={`${project.title} preview`} className="max-h-[420px] w-full object-cover" onError={() => setImgError(true)} />
             : (
               <div className="flex h-56 flex-col items-center justify-center px-6 text-center">
                 <p className="font-display text-3xl font-extrabold text-white/90 sm:text-4xl">{project.title}</p>

@@ -9,6 +9,7 @@ import { apiUrl, fmtDate, isPdfUrl } from '../../services/api';
  */
 export default function CertificatePreview({ cert, onClose }) {
   const [zoom, setZoom] = useState(1);
+  const [imgError, setImgError] = useState(false);
   const wrapRef = useRef(null);
   const pdf = isPdfUrl(cert.pdfUrl) || isPdfUrl(cert.imageUrl);
   const fileUrl = apiUrl(cert.pdfUrl || cert.imageUrl || '');
@@ -59,9 +60,9 @@ export default function CertificatePreview({ cert, onClose }) {
         <div className="min-h-0 flex-1 overflow-auto bg-black/40 p-4">
           {pdf ? (
             <iframe title={`Certificate PDF: ${cert.title}`} src={fileUrl} className="h-[62svh] w-full rounded-xl bg-white" />
-          ) : cert.imageUrl ? (
+          ) : cert.imageUrl && !imgError ? (
             <div className="flex justify-center">
-              <img src={fileUrl} alt={`Certificate: ${cert.title}`} className="max-w-full rounded-xl transition-transform duration-200" style={{ transform: `scale(${zoom})` }} />
+              <img src={fileUrl} alt={`Certificate: ${cert.title}`} className="max-w-full rounded-xl transition-transform duration-200" style={{ transform: `scale(${zoom})` }} onError={() => setImgError(true)} />
             </div>
           ) : (
             <p className="py-16 text-center text-muted">No preview file is attached to this certificate yet.</p>
