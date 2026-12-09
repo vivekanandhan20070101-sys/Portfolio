@@ -1,0 +1,26 @@
+# Render Blueprint for the portfolio API.
+# Create via Render dashboard -> New -> Blueprint -> select this repo.
+# You will be prompted for the sync:false variables (secrets) during setup.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix server install
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        value: https://vivekanandhan20070101-sys.github.io
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_NAME
+        value: Vivekanandhan S.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

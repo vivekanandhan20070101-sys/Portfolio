@@ -1,5 +1,30 @@
-import { Profile, Project, Skill } from '../models/index.js';
+import bcrypt from 'bcryptjs';
+import { Profile, Project, Skill, Admin } from '../models/index.js';
 import { slugify } from '../utils/helpers.js';
+
+/**
+ * Env-gated first-admin bootstrap (used on hosted deployments like Render):
+ * if ADMIN_EMAIL + ADMIN_PASSWORD (>= 10 chars) are set in the environment
+ * and no admin exists yet, create that admin. No-op otherwise and on every
+ * subsequent boot. Remove ADMIN_PASSWORD from the environment afterwards.
+ */
+export async function ensureBootstrapAdmin() {
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || password.length < 10) return;
+  try {
+    if (await Admin.exists({ email })) return;
+    if ((await Admin.countDocuments()) > 0) {
+      console.log('[bootstrap] Admin accounts already exist -- skipping env bootstrap.');
+      return;
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    await Admin.create({ name: (process.env.ADMIN_NAME || 'Admin').trim() || 'Admin', email, passwordHash });
+    console.log(`[bootstrap] First admin created for ${email} from environment. You can now remove ADMIN_PASSWORD.`);
+  } catch (err) {
+    console.error('[bootstrap] Admin bootstrap failed:', err.message);
+  }
+}
 
 /**
  * Idempotent demo seed: creates the profile, skill categories and the three
