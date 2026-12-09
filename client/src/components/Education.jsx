@@ -27,7 +27,7 @@ export default function Education() {
                 <h3 className="font-display text-2xl font-bold text-white">{profile.college}</h3>
                 <p className="mt-1 text-gold">Bachelor’s in {profile.course}</p>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
-                  Information Technology student building foundations in programming, web development, databases, networks and emerging technologies including AI and IoT.
+                  I'm studying {profile.course} at {profile.college}, building strong foundations in programming, web development, databases, networks and emerging technologies such as AI and IoT.
                 </p>
               </div>
             </div>

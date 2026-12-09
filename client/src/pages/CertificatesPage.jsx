@@ -12,7 +12,7 @@ export default function CertificatesPage() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-gold/40 bg-gold/10 text-gold"><Award size={26} aria-hidden /></span>
           <h1 className="mt-5 font-display text-4xl font-extrabold text-white sm:text-5xl">Certificate <span className="text-gradient">Catalog</span></h1>
           <p className="mt-4 leading-relaxed text-muted">
-            Every published certificate, straight from the database. Search by title, issuer, category, year or credential ID — then preview the original PDF or image.
+            Browse every published certificate, straight from the database. Search by title, issuer, category, year or credential ID — then preview the original PDF or image.
           </p>
         </div>
         <CertificateGallery />

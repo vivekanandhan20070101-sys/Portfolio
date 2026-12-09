@@ -11,7 +11,7 @@ export default function Footer() {
           <p className="font-display text-lg font-bold text-soft">{profile.name}</p>
           <p className="mt-1 text-sm text-gold">{profile.title}</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
-            {profile.course} student at {profile.college}, building secure, useful software with AI, IoT and modern web technology.
+            I'm studying {profile.course} at {profile.college}, building secure, useful software with AI, IoT and modern web technology.
           </p>
           <div className="mt-5 flex gap-3">
             <a href={profile.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-10 w-10 place-items-center rounded-full border border-teal/30 transition hover:border-gold hover:text-gold"><Github size={18} /></a>
