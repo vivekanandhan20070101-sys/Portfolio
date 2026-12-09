@@ -18,6 +18,8 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
+// Public visitors must always see the latest admin-managed content.
+app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 240, standardHeaders: true, legacyHeaders: false }));
 
 // Secure local file storage (references live in MongoDB, files never do).
