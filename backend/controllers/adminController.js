@@ -1,11 +1,12 @@
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
-import { Admin, Project, Certificate, Skill, Profile, Resume, ContactMessage } from '../models/index.js';
+import { Admin, Project, Certificate, Skill, Profile, Resume, ContactMessage, Visitor } from '../models/index.js';
 import { signToken, setAuthCookie, cookieOptions } from '../middleware/auth.js';
-import { publicUrl, isImageName, isPdfName } from '../middleware/upload.js';
+import { isImageName, isPdfName } from '../middleware/upload.js';
+import { storeUploadedFile, removeStored } from '../services/storage.js';
 import {
   asyncHandler, HttpError, slugify, cleanStr, cleanArr, cleanUrl,
-  sniffKind, unlinkQuiet, uploadsPathFromUrl,
+  sniffKind, unlinkQuiet,
 } from '../utils/helpers.js';
 
 const STATUSES = ['Completed', 'In Development', 'Prototype', 'Ongoing'];
@@ -30,11 +31,27 @@ export const logout = (_req, res) => {
 export const me = (req, res) => res.json({ admin: { id: req.admin._id, name: req.admin.name, email: req.admin.email } });
 
 export const stats = asyncHandler(async (_req, res) => {
-  const [projects, certificates, publishedCerts, skills, messages, unread] = await Promise.all([
+  const startToday = new Date(); startToday.setUTCHours(0, 0, 0, 0);
+  const [projects, certificates, publishedCerts, skills, messages, unread, visitorsTotal, visitorsToday, uniqueAgg, topPages] = await Promise.all([
     Project.countDocuments(), Certificate.countDocuments(), Certificate.countDocuments({ isPublished: true }),
     Skill.countDocuments(), ContactMessage.countDocuments(), ContactMessage.countDocuments({ isRead: false }),
+    Visitor.countDocuments(), Visitor.countDocuments({ createdAt: { $gte: startToday } }),
+    Visitor.aggregate([{ $match: { ipHash: { $ne: '' } } }, { $group: { _id: '$ipHash' } }, { $count: 'n' }]),
+    Visitor.aggregate([
+      { $group: { _id: '$path', count: { $sum: 1 } } },
+      { $sort: { count: -1 } }, { $limit: 5 },
+      { $project: { _id: 0, path: '$_id', count: 1 } },
+    ]),
   ]);
-  res.json({ projects, certificates, publishedCerts, skills, messages, unreadMessages: unread });
+  res.json({
+    projects, certificates, publishedCerts, skills, messages, unreadMessages: unread,
+    visitors: {
+      total: visitorsTotal,
+      today: visitorsToday,
+      unique: uniqueAgg[0]?.n || 0,
+      topPages,
+    },
+  });
 });
 
 /* ---------------- Projects ---------------- */
@@ -76,7 +93,7 @@ export const createProject = asyncHandler(async (req, res) => {
   if (req.file) {
     const kind = await sniffKind(req.file.path);
     if (!kind || !['png', 'jpeg', 'webp'].includes(kind)) { await unlinkQuiet(req.file.path); throw new HttpError(400, 'Project image must be a valid PNG, JPG or WEBP'); }
-    data.imageUrl = publicUrl('projects', req.file.filename);
+    data.imageUrl = await storeUploadedFile(req.file, 'projects');
   }
   res.status(201).json(await Project.create(data));
 });
@@ -89,8 +106,8 @@ export const updateProject = asyncHandler(async (req, res) => {
   if (req.file) {
     const kind = await sniffKind(req.file.path);
     if (!kind || !['png', 'jpeg', 'webp'].includes(kind)) { await unlinkQuiet(req.file.path); throw new HttpError(400, 'Project image must be a valid PNG, JPG or WEBP'); }
-    await unlinkQuiet(uploadsPathFromUrl(project.imageUrl));
-    data.imageUrl = publicUrl('projects', req.file.filename);
+    await removeStored(project.imageUrl);
+    data.imageUrl = await storeUploadedFile(req.file, 'projects');
   }
   Object.assign(project, data);
   res.json(await project.save());
@@ -99,7 +116,7 @@ export const updateProject = asyncHandler(async (req, res) => {
 export const deleteProject = asyncHandler(async (req, res) => {
   const project = await Project.findByIdAndDelete(req.params.id);
   if (!project) throw new HttpError(404, 'Project not found');
-  await unlinkQuiet(uploadsPathFromUrl(project.imageUrl));
+  await removeStored(project.imageUrl);
   res.json({ ok: true });
 });
 
@@ -133,10 +150,10 @@ async function processCertUploads(req, existing) {
     const extOk = isPdfName(f.originalname) || isImageName(f.originalname);
     if (!kind || !extOk) { await unlinkQuiet(f.path); throw new HttpError(400, 'Certificate file must be a valid PDF, PNG, JPG or WEBP'); }
     if (existing) {
-      await unlinkQuiet(uploadsPathFromUrl(existing.pdfUrl));
-      await unlinkQuiet(uploadsPathFromUrl(existing.imageUrl));
+      await removeStored(existing.pdfUrl);
+      await removeStored(existing.imageUrl);
     }
-    const url = publicUrl('certificates', f.filename);
+    const url = await storeUploadedFile(f, 'certificates');
     out.imageUrl = url;
     out.pdfUrl = kind === 'pdf' ? url : '';
     if (!out.pdfUrl && !req.files?.thumbnail?.[0] && !existing?.thumbnailUrl) out.thumbnailUrl = url;
@@ -146,8 +163,8 @@ async function processCertUploads(req, existing) {
     const f = req.files.thumbnail[0];
     const kind = await sniffKind(f.path);
     if (!kind || !['png', 'jpeg', 'webp'].includes(kind)) { await unlinkQuiet(f.path); throw new HttpError(400, 'Thumbnail must be a valid PNG, JPG or WEBP image'); }
-    if (existing) await unlinkQuiet(uploadsPathFromUrl(existing.thumbnailUrl));
-    out.thumbnailUrl = publicUrl('certificates', f.filename);
+    if (existing) await removeStored(existing.thumbnailUrl);
+    out.thumbnailUrl = await storeUploadedFile(f, 'certificates');
   }
   return out;
 }
@@ -186,9 +203,9 @@ export const updateCertificate = asyncHandler(async (req, res) => {
 export const deleteCertificate = asyncHandler(async (req, res) => {
   const cert = await Certificate.findByIdAndDelete(req.params.id);
   if (!cert) throw new HttpError(404, 'Certificate not found');
-  await unlinkQuiet(uploadsPathFromUrl(cert.imageUrl));
-  await unlinkQuiet(uploadsPathFromUrl(cert.pdfUrl));
-  await unlinkQuiet(uploadsPathFromUrl(cert.thumbnailUrl));
+  await removeStored(cert.imageUrl);
+  await removeStored(cert.pdfUrl);
+  await removeStored(cert.thumbnailUrl);
   res.json({ ok: true });
 });
 
@@ -239,8 +256,8 @@ export const updateProfile = asyncHandler(async (req, res) => {
   if (req.file) {
     const kind = await sniffKind(req.file.path);
     if (!kind || !['png', 'jpeg', 'webp'].includes(kind)) { await unlinkQuiet(req.file.path); throw new HttpError(400, 'Photo must be a valid PNG, JPG or WEBP'); }
-    await unlinkQuiet(uploadsPathFromUrl(profile.photoUrl));
-    profile.photoUrl = publicUrl('projects', req.file.filename);
+    await removeStored(profile.photoUrl);
+    profile.photoUrl = await storeUploadedFile(req.file, 'projects');
   }
   res.json(await profile.save());
 });
@@ -250,12 +267,13 @@ export const uploadResumeAdmin = asyncHandler(async (req, res) => {
   const kind = await sniffKind(req.file.path);
   if (kind !== 'pdf') { await unlinkQuiet(req.file.path); throw new HttpError(400, 'Resume must be a valid PDF file'); }
   const previous = await Resume.findOne().lean();
-  await unlinkQuiet(previous && uploadsPathFromUrl(previous.url));
+  const url = await storeUploadedFile(req.file, 'resume');
+  if (previous) await removeStored(previous.url);
   await Resume.deleteMany({});
   const saved = await Resume.create({
     filename: req.file.filename,
     originalName: req.file.originalname,
-    url: publicUrl('resume', req.file.filename),
+    url,
     size: req.file.size,
   });
   res.json({ ok: true, resume: saved });

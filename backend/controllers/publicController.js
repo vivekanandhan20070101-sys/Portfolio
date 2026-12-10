@@ -1,6 +1,7 @@
-import { Profile, Project, Skill, Certificate, Resume, ContactMessage } from '../models/index.js';
+import { Profile, Project, Skill, Certificate, Resume, ContactMessage, Visitor } from '../models/index.js';
 import { asyncHandler, escapeRegex, cleanStr, HttpError, uploadsPathFromUrl } from '../utils/helpers.js';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 
 export const getProfile = asyncHandler(async (_req, res) => {
   const profile = await Profile.findOne().lean();
@@ -96,9 +97,27 @@ export const getResumeMeta = asyncHandler(async (_req, res) => {
 
 export const downloadResume = asyncHandler(async (_req, res) => {
   const resume = await Resume.findOne().sort({ createdAt: -1 }).lean();
-  const abs = resume && uploadsPathFromUrl(resume.url);
+  if (!resume?.url) throw new HttpError(404, 'No resume has been uploaded yet');
+  if (/^https?:\/\//i.test(resume.url)) return res.redirect(resume.url); // Cloudinary URL
+  const abs = uploadsPathFromUrl(resume.url);
   if (!abs || !fs.existsSync(abs)) throw new HttpError(404, 'No resume has been uploaded yet');
   res.download(abs, resume.originalName || 'Vivekanandhan-S-Resume.pdf');
+});
+
+export const recordPageview = asyncHandler(async (req, res) => {
+  const path = cleanStr(req.body?.path, 200);
+  if (!path.startsWith('/')) throw new HttpError(400, 'A valid path is required');
+  const rawIp = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+  const ipHash = rawIp
+    ? crypto.createHash('sha256').update(rawIp + (process.env.JWT_SECRET || 'portfolio')).digest('hex').slice(0, 32)
+    : '';
+  await Visitor.create({
+    path,
+    referrer: cleanStr(req.body?.referrer, 500),
+    userAgent: cleanStr(req.headers['user-agent'], 300),
+    ipHash,
+  });
+  res.status(201).json({ ok: true });
 });
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

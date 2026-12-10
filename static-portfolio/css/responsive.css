@@ -1,0 +1,51 @@
+﻿/* â”€â”€ Responsive: 1024 / 768 / 375 (skill checklist breakpoints) â”€â”€ */
+@media (max-width: 1024px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .hero-copy { text-align: center; }
+  .hero-intro { margin-inline: auto; }
+  .cta-row, .hero-socials { justify-content: center; }
+  .about-grid { grid-template-columns: 1fr; }
+  .skills-grid, .projects-grid, .cert-grid { grid-template-columns: repeat(2, 1fr); }
+  .filters { grid-template-columns: repeat(3, 1fr); }
+  .contact-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .section { padding: 4.2rem 0; }
+  .nav-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; }
+  .nav-links {
+    display: none; position: absolute; top: var(--header-h); left: 1rem; right: 1rem;
+    flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.9rem;
+    background: rgba(10, 24, 29, 0.98); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 24px 50px -18px rgba(0,0,0,0.8);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a:not(.icon-btn):not(.btn) { padding: 0.7rem 1rem; }
+  .nav-links .btn { margin-top: 0.5rem; }
+  .brand-role { display: none; }
+  .timeline { grid-template-columns: 1fr; gap: 1.4rem; }
+  .timeline li { border-top: 0; border-left: 2px solid rgba(2,160,160,0.35); padding: 0 0 0 1.2rem; }
+  .timeline li::before { top: 4px; left: -8px; }
+  .skills-grid, .projects-grid, .cert-grid { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .fact-cards { grid-template-columns: 1fr; }
+  .edu-facts { grid-template-columns: 1fr 1fr; }
+  .edu-head { flex-direction: column; }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .dialog-body iframe { height: 50svh; }
+}
+@media (max-width: 480px) {
+  .filters { grid-template-columns: 1fr; }
+  .edu-facts { grid-template-columns: 1fr; }
+  .fact-list { grid-template-columns: 1fr; }
+  .cta-row .btn { flex: 1 1 100%; }
+  .hero { padding-top: calc(var(--header-h) + 2rem); }
+}
+
+/* Reduced motion: disable smooth scroll, reveals and transitions */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
