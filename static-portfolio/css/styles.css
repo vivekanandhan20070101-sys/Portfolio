@@ -30,6 +30,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Author display rules must never override the hidden attribute */
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); }
 
 body {
