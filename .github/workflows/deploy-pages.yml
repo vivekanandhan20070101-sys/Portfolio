@@ -38,6 +38,8 @@ jobs:
         run: npm run build
       - name: SPA fallback for client-side routing
         run: cp client/dist/index.html client/dist/404.html
+      - name: Include vanilla HTML/CSS/JS portfolio at /static/
+        run: cp -r static-portfolio client/dist/static
       - uses: actions/upload-pages-artifact@v3
         with:
           path: client/dist
