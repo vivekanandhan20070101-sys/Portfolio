@@ -87,6 +87,9 @@
     $all('.reveal').forEach(function (el) { el.classList.add('in'); });
   }
 
+  /* ── Light Lines background (Vengeance UI adaptation) ─────── */
+  if (window.initLightLines) window.initLightLines($('#lightLines'), { speedMultiplier: 0.7 });
+
   /* ── Particle background (lightweight canvas, skill checklist:
         pauses off-screen/hidden, reduced-motion aware, fewer
         particles on small screens, DPR capped at 2) ────────── */
