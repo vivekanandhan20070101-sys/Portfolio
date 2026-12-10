@@ -88,7 +88,7 @@
   }
 
   /* ── Light Lines background (Vengeance UI adaptation) ─────── */
-  if (window.initLightLines) window.initLightLines($('#lightLines'), { speedMultiplier: 0.7 });
+  if (window.initLightLines) window.initLightLines($('#lightLines'), { speedMultiplier: 0.7, lightsOpacity: 0.55, linesOpacity: 0.06 });
 
   /* ── Particle background (lightweight canvas, skill checklist:
         pauses off-screen/hidden, reduced-motion aware, fewer
