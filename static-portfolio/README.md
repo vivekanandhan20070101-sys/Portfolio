@@ -31,6 +31,10 @@ npx serve static-portfolio -l 5174
 # Option 2: VS Code Live Server extension on index.html
 ```
 
-## Deployed alongside the React site
-The GitHub Actions Pages workflow copies this folder into the Pages artifact,
-so it's live at `/Portfolio/static/` next to the React app at `/Portfolio/`.
+## Deployed as the live site (HTML/CSS/JavaScript only)
+The GitHub Actions Pages workflow publishes this folder at the site root
+(`https://vivekanandhan20070101-sys.github.io/Portfolio/`), including
+`admin.html` — a vanilla-JS admin dashboard (login, projects, certificates,
+skills, profile, resume, messages) against the same API. The React app in
+`client/` remains in the repo for local/alternate use but is no longer the
+hosted frontend.

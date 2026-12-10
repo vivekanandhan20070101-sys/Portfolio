@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Vivekanandhan S. Portfolio</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#071317" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071317'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' font-weight='700' fill='%2302A0A0' text-anchor='middle'%3EV%3C/text%3E%3Ccircle cx='48' cy='16' r='5' fill='%23FFBD65'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#adminMain">Skip to content</a>
+
+  <!-- Login -->
+  <main id="loginView" class="login-wrap" hidden>
+    <form class="card login-card" id="loginForm">
+      <span class="login-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <h1>Admin Dashboard</h1>
+      <p class="muted">Sign in to manage projects, certificates, skills and messages.</p>
+      <div><label for="loginEmail">Admin email</label><input class="field" id="loginEmail" type="email" required autocomplete="username" placeholder="admin@example.com" /></div>
+      <div><label for="loginPass">Password</label><input class="field" id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••••" /></div>
+      <p class="form-error" id="loginErr" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+      <p class="fine-print">Protected area. Sessions use secure httpOnly cookies; repeated failed attempts are rate-limited.</p>
+      <a href="index.html" class="back-link">← Back to portfolio</a>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div id="dashView" hidden>
+    <header class="admin-top">
+      <div class="container admin-top-inner">
+        <div>
+          <p class="eyebrow" id="adminWho">Protected</p>
+          <h1 class="admin-title">Admin Dashboard</h1>
+        </div>
+        <div class="admin-top-actions">
+          <a class="btn btn-ghost btn-sm" href="index.html">View site</a>
+          <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+    <main class="container admin-main" id="adminMain">
+      <nav class="admin-tabs" aria-label="Admin sections" id="adminTabs">
+        <button type="button" data-tab="overview" class="active">Overview</button>
+        <button type="button" data-tab="projects">Projects</button>
+        <button type="button" data-tab="certificates">Certificates</button>
+        <button type="button" data-tab="skills">Skills</button>
+        <button type="button" data-tab="profile">Profile</button>
+        <button type="button" data-tab="resume">Resume</button>
+        <button type="button" data-tab="messages">Messages</button>
+      </nav>
+      <section id="tabContent" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- Confirm modal -->
+  <div class="confirm-backdrop" id="confirmModal" hidden>
+    <div class="card confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+      <h3 id="confirmTitle">Delete this item?</h3>
+      <p class="muted" id="confirmMsg"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost btn-sm" id="confirmCancel" type="button">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="confirmOk" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

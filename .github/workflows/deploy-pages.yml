@@ -19,30 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: client/package-lock.json
-      - name: Install client dependencies
-        working-directory: client
-        run: npm ci
-      - name: Build static site (GitHub Pages base path)
-        working-directory: client
-        env:
-          VITE_BASE_PATH: /Portfolio/
-          # Optional: set repo variable API_URL to your deployed backend origin
-          # (Settings -> Secrets and variables -> Actions -> Variables),
-          # e.g. https://portfolio-api.onrender.com
-          VITE_API_URL: ${{ vars.API_URL }}
-        run: npm run build
-      - name: SPA fallback for client-side routing
-        run: cp client/dist/index.html client/dist/404.html
-      - name: Include vanilla HTML/CSS/JS portfolio at /static/
-        run: cp -r static-portfolio client/dist/static
+      # The hosted frontend is the vanilla HTML/CSS/JS site in
+      # static-portfolio/ (public site + admin.html). It calls the
+      # deployed Node/MongoDB API on Render (see js/main.js API_BASE),
+      # so no build step is needed. The React app in client/ remains
+      # in the repo for local/alternate use.
+      - name: Assemble vanilla site at the root
+        run: |
+          mkdir -p dist-root
+          cp -r static-portfolio/* dist-root/
+          cp dist-root/index.html dist-root/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: client/dist
+          path: dist-root
 
   deploy:
     needs: build
