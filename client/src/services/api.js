@@ -15,7 +15,7 @@ const offlineError = () => {
   return e;
 };
 
-export const apiUrl = path => `${API_BASE}${path}`;
+export const apiUrl = path => (/^https?:\/\//i.test(path || '') ? path : `${API_BASE}${path}`);
 
 async function parse(res) {
   const text = await res.text();

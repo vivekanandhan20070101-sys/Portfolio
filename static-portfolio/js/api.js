@@ -13,6 +13,8 @@
   })();
   var REMOTE_API = 'https://portfolio-api-m2gx.onrender.com';
   function apiUrl(path) {
+    if (!path) return path;
+    if (/^https?:\/\//i.test(path)) return path; // Cloudinary absolute URLs pass through
     if (API_BASE) return API_BASE + path;
     if (location.protocol === 'file:') return REMOTE_API + path;
     return path;
