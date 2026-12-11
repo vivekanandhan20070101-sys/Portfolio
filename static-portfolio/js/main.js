@@ -155,6 +155,41 @@
     }).join('');
   }
 
+  /* ── Hero typewriter (roles cycle; static for reduced motion) ── */
+  (function initTypedRole() {
+    var el = $('#typedRole');
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var phrases = [];
+    function collect() {
+      var p = state.profile;
+      phrases = [];
+      [p.title, p.course ? p.course + ' Student' : '', 'Technology Enthusiast'].forEach(function (x) {
+        x = String(x || '').trim();
+        if (x && phrases.indexOf(x) === -1) phrases.push(x);
+      });
+      if (!phrases.length) phrases = ['Aspiring Software Developer'];
+    }
+    collect();
+    var pi = 0, ci = 0, deleting = false;
+    function tick() {
+      var word = phrases[pi % phrases.length];
+      if (!deleting) {
+        ci++;
+        el.textContent = word.slice(0, ci);
+        if (ci >= word.length) { deleting = true; setTimeout(tick, 1700); return; }
+        setTimeout(tick, 68);
+      } else {
+        ci--;
+        el.textContent = word.slice(0, Math.max(0, ci));
+        if (ci <= 0) { deleting = false; pi++; setTimeout(tick, 320); }
+        else setTimeout(tick, 34);
+      }
+    }
+    window.__typedRoleRefresh = function () { collect(); pi = 0; ci = 0; deleting = false; el.textContent = ''; setTimeout(tick, 400); };
+    setTimeout(tick, 650);
+  })();
+
   /* ── Resume ────────────────────────────────────────────────── */
   async function loadResume() {
     var card = $('#resumeCard');
@@ -274,6 +309,7 @@
     if (results[1].status === 'fulfilled' && Array.isArray(results[1].value)) state.skills = results[1].value;
     if (results[2].status === 'fulfilled' && Array.isArray(results[2].value)) state.projects = results[2].value;
     renderProfile();
+    if (typeof window.__typedRoleRefresh === 'function') window.__typedRoleRefresh();
     renderSkills();
     if (typeof window.renderProjects === 'function') window.renderProjects();
   });

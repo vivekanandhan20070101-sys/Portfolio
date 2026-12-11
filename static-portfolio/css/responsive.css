@@ -48,4 +48,6 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  /* Hero intro: no entrance/float/shine/cursor motion at all */
+  .hero-copy > *, .hero-photo, .photo-card, .photo-card::after, .typed-cursor { animation: none !important; }
 }
