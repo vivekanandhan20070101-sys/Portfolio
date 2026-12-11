@@ -16,9 +16,12 @@ export async function storeUploadedFile(file, subdir) {
   if (isCloudinaryConfigured()) {
     const data = await fs.readFile(file.path);
     const isPdf = isPdfName(file.originalname) || file.mimetype === 'application/pdf';
+    // Explicit format matters: raw uploads without it get an extensionless
+    // URL served as octet-stream, which breaks PDF previews/detection.
+    const format = isPdf ? 'pdf' : ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' })[file.mimetype];
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        { folder: `portfolio/${subdir}`, resource_type: isPdf ? 'raw' : 'image' },
+        { folder: `portfolio/${subdir}`, resource_type: isPdf ? 'raw' : 'image', ...(format ? { format } : {}) },
         (err, res) => (err ? reject(err) : resolve(res)),
       );
       stream.end(data);

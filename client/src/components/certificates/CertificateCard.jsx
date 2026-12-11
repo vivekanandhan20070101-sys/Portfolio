@@ -5,7 +5,7 @@ import { apiUrl, fmtDate, isPdfUrl } from '../../services/api';
 
 export default function CertificateCard({ cert }) {
   const [imgError, setImgError] = useState(false);
-  const thumb = cert.thumbnailUrl || (!isPdfUrl(cert.imageUrl) ? cert.imageUrl : '');
+  const thumb = cert.thumbnailUrl || (!cert.pdfUrl && !isPdfUrl(cert.imageUrl) ? cert.imageUrl : '');
   const verified = cert.verificationStatus === 'Verified';
   return (
     <article className="glass card-hover flex h-full flex-col overflow-hidden rounded-3xl">

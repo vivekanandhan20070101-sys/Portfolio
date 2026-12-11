@@ -14,7 +14,7 @@
 
   function certCard(c) {
     state.certsById[c._id] = c;
-    var thumb = c.thumbnailUrl || (!isPdf(c.imageUrl) ? c.imageUrl : '');
+    var thumb = c.thumbnailUrl || (!c.pdfUrl && !isPdf(c.imageUrl) ? c.imageUrl : '');
     var verified = c.verificationStatus === 'Verified';
     var badge = '<span class="badge cert-badge ' + (verified ? 'teal' : 'gold') + '">' + (verified ? ICONS.check : ICONS.clock) + esc(c.verificationStatus || 'Pending') + '</span>';
     var media = (thumb
@@ -108,7 +108,7 @@
     $('#certDialogTitle').textContent = c.title;
     $('#certDialogSub').textContent = c.issuer + ' · ' + fmtDate(c.issueDate) + (c.verificationStatus === 'Verified' ? ' · Verified' : '');
     var body = $('#certDialogBody');
-    var pdf = isPdf(c.pdfUrl) || isPdf(c.imageUrl);
+    var pdf = !!c.pdfUrl || isPdf(c.imageUrl);
     var fileUrl = apiUrl(c.pdfUrl || c.imageUrl || '');
     if (pdf) {
       body.innerHTML = '<iframe title="Certificate PDF: ' + esc(c.title) + '" src="' + esc(fileUrl) + '"></iframe>';

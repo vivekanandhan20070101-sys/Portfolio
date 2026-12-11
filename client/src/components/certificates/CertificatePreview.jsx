@@ -11,7 +11,7 @@ export default function CertificatePreview({ cert, onClose }) {
   const [zoom, setZoom] = useState(1);
   const [imgError, setImgError] = useState(false);
   const wrapRef = useRef(null);
-  const pdf = isPdfUrl(cert.pdfUrl) || isPdfUrl(cert.imageUrl);
+  const pdf = !!cert.pdfUrl || isPdfUrl(cert.imageUrl);
   const fileUrl = apiUrl(cert.pdfUrl || cert.imageUrl || '');
 
   useEffect(() => {
