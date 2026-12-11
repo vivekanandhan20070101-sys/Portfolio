@@ -5,7 +5,7 @@ import { signToken, setAuthCookie, cookieOptions } from '../middleware/auth.js';
 import { isImageName, isPdfName } from '../middleware/upload.js';
 import { storeUploadedFile, removeStored } from '../services/storage.js';
 import {
-  asyncHandler, HttpError, slugify, cleanStr, cleanArr, cleanUrl,
+  asyncHandler, HttpError, slugify, cleanStr, cleanArr, cleanUrl, escapeRegex,
   sniffKind, unlinkQuiet,
 } from '../utils/helpers.js';
 
@@ -89,6 +89,11 @@ export const listProjectsAdmin = asyncHandler(async (_req, res) => {
 
 export const createProject = asyncHandler(async (req, res) => {
   const data = parseProjectBody(req.body);
+  // Duplicate prevention: same title (case-insensitive) already exists.
+  if (await Project.exists({ title: new RegExp('^' + escapeRegex(data.title) + '$', 'i') })) {
+    if (req.file) await unlinkQuiet(req.file.path);
+    throw new HttpError(409, 'A project with this title already exists.');
+  }
   data.slug = await uniqueSlug(data.title);
   if (req.file) {
     const kind = await sniffKind(req.file.path);
@@ -102,6 +107,10 @@ export const updateProject = asyncHandler(async (req, res) => {
   const project = await Project.findById(req.params.id);
   if (!project) throw new HttpError(404, 'Project not found');
   const data = parseProjectBody(req.body);
+  if (await Project.exists({ _id: { $ne: project._id }, title: new RegExp('^' + escapeRegex(data.title) + '$', 'i') })) {
+    if (req.file) await unlinkQuiet(req.file.path);
+    throw new HttpError(409, 'A project with this title already exists.');
+  }
   data.slug = await uniqueSlug(data.title, project._id);
   if (req.file) {
     const kind = await sniffKind(req.file.path);
@@ -169,6 +178,22 @@ async function processCertUploads(req, existing) {
   return out;
 }
 
+async function assertCertUnique(data, excludeId) {
+  const exact = s => new RegExp('^' + escapeRegex(s) + '$', 'i');
+  const dup = { title: exact(data.title), issuer: exact(data.issuer) };
+  if (excludeId) dup._id = { $ne: excludeId };
+  if (await Certificate.exists(dup)) {
+    throw new HttpError(409, 'A certificate with this title and issuer already exists.');
+  }
+  if (data.credentialId) {
+    const q = { credentialId: data.credentialId };
+    if (excludeId) q._id = { $ne: excludeId };
+    if (await Certificate.exists(q)) {
+      throw new HttpError(409, 'A certificate with this credential ID already exists.');
+    }
+  }
+}
+
 export const listCertificatesAdmin = asyncHandler(async (_req, res) => {
   res.json(await Certificate.find().sort({ issueDate: -1, createdAt: -1 }).lean());
 });
@@ -177,6 +202,7 @@ export const createCertificate = asyncHandler(async (req, res) => {
   let uploadData = {};
   try {
     const data = parseCertificateBody(req.body);
+    await assertCertUnique(data, null);
     uploadData = await processCertUploads(req, null);
     const created = await Certificate.create({ ...data, ...uploadData });
     res.status(201).json(created);
@@ -191,6 +217,7 @@ export const updateCertificate = asyncHandler(async (req, res) => {
   if (!cert) throw new HttpError(404, 'Certificate not found');
   try {
     const data = parseCertificateBody(req.body);
+    await assertCertUnique(data, cert._id);
     const uploadData = await processCertUploads(req, cert);
     Object.assign(cert, data, uploadData);
     res.json(await cert.save());

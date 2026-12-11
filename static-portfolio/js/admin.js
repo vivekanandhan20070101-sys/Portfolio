@@ -152,16 +152,21 @@
     c.innerHTML = '<p class="muted">Loading statistics…</p>';
     try {
       var s = await api('/api/admin/stats');
+      var v = s.visitors || { total: 0, today: 0, unique: 0, topPages: [] };
       var cards = [
         { tab: 'projects', num: s.projects, lbl: 'Projects' },
         { tab: 'certificates', num: s.publishedCerts + '/' + s.certificates, lbl: 'Certificates (published)' },
         { tab: 'skills', num: s.skills, lbl: 'Skills' },
         { tab: 'messages', num: s.unreadMessages + '/' + s.messages, lbl: 'Messages (unread)' },
+        { tab: 'overview', num: v.today + ' / ' + v.total, lbl: 'Visitors today / total (' + v.unique + ' unique)' },
       ];
+      var topPagesHtml = (v.topPages && v.topPages.length)
+        ? '<div style="margin-top:1rem"><strong>Top pages</strong><ul style="margin-top:0.4rem;display:grid;gap:0.25rem">' + v.topPages.map(function (t) { return '<li>' + esc(t.path) + ' — ' + esc(t.count) + ' view' + (t.count === 1 ? '' : 's') + '</li>'; }).join('') + '</ul></div>'
+        : '';
       c.innerHTML = '<div class="stats-grid">' + cards.map(function (x) {
         return '<button type="button" class="card card-hover stat-card" data-go="' + x.tab + '"><div class="stat-num">' + esc(x.num) + '</div><div class="stat-lbl">' + esc(x.lbl) + '</div></button>';
       }).join('') + '</div>' +
-        '<div class="card admin-note"><strong>How publishing works</strong><br>Content starts as a draft unless marked <em>Published</em>. The public site only ever shows published projects and certificates. Certificates appear instantly in the public catalog once published — no redeploy needed.</div>';
+        '<div class="card admin-note"><strong>How publishing works</strong><br>Content starts as a draft unless marked <em>Published</em>. The public site only ever shows published projects and certificates. Certificates appear instantly in the public catalog once published — no redeploy needed.' + topPagesHtml + '</div>';
       $all('[data-go]', c).forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-go')); }); });
     } catch (e) { c.innerHTML = '<p class="form-error">' + esc(e.message) + '</p>'; }
   }
