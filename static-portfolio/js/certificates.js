@@ -22,7 +22,7 @@
       : '<span class="media-icon">' + (isPdf(c.pdfUrl || c.imageUrl) ? ICONS.file : ICONS.award) + '</span>') + badge;
     var meta = '<div class="row"><dt>Issued</dt><dd>' + esc(fmtDate(c.issueDate)) + '</dd></div>' +
       (c.credentialId ? '<div class="row"><dt>Credential ID</dt><dd class="mono" title="' + esc(c.credentialId) + '">' + esc(c.credentialId) + '</dd></div>' : '');
-    return '<article class="card card-hover cert-card"><div class="cert-media">' + media + '</div>' +
+    return '<article class="card card-hover cert-card" data-tilt><div class="cert-media">' + media + '</div>' +
       '<div class="cert-body"><p class="cert-cat">' + esc(c.category) + '</p>' +
       '<h3>' + esc(c.title) + '</h3><p class="cert-issuer">' + esc(c.issuer) + '</p>' +
       '<dl class="cert-meta">' + meta + '</dl>' +

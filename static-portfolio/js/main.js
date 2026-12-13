@@ -53,6 +53,35 @@
     }, { passive: true });
   }
 
+  /* ── Tilt FX + magnetic buttons (fine pointer only) ────────── */
+  if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.addEventListener('pointermove', function (e) {
+      if (!e.target.closest) return;
+      var card = e.target.closest('[data-tilt]');
+      if (card) {
+        var r = card.getBoundingClientRect();
+        var rx = (e.clientX - r.left) / r.width;
+        var ry = (e.clientY - r.top) / r.height;
+        card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - ry) * 7).toFixed(2) + 'deg) rotateY(' + ((rx - 0.5) * 7).toFixed(2) + 'deg) translateY(-4px)';
+      }
+      var mag = e.target.closest('.magnetic');
+      if (mag) {
+        var br = mag.getBoundingClientRect();
+        var mx = (e.clientX - (br.left + br.width / 2)) / br.width;
+        var my = (e.clientY - (br.top + br.height / 2)) / br.height;
+        mag.style.transform = 'translate(' + (mx * 10).toFixed(1) + 'px,' + (my * 8 - 2).toFixed(1) + 'px)';
+      }
+    }, { passive: true });
+    document.addEventListener('pointerout', function (e) {
+      function clear(sel) {
+        var el = e.target.closest && e.target.closest(sel);
+        if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) el.style.transform = '';
+      }
+      clear('[data-tilt]');
+      clear('.magnetic');
+    });
+  }
+
   /* ── Animated stat counters (hero strip) ───────────────────── */
   function animateStat(el, target) {
     if (!el) return;

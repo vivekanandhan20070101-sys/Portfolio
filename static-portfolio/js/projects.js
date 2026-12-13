@@ -29,7 +29,7 @@
       if (p.githubUrl) links += '<a class="icon-btn" href="' + esc(p.githubUrl) + '" target="_blank" rel="noreferrer" aria-label="' + esc(p.title) + ' on GitHub">' + ICONS.github + '</a>';
       if (p.liveUrl) links += '<a class="icon-btn" href="' + esc(p.liveUrl) + '" target="_blank" rel="noreferrer" aria-label="' + esc(p.title) + ' live demo">' + ICONS.external + '</a>';
       if (!p.githubUrl && !p.liveUrl) links += '<span class="project-note">' + ICONS.hammer + 'Links added when public</span>';
-      return '<article class="card card-hover project-card">' +
+      return '<article class="card card-hover project-card" data-tilt>' +
         '<div class="project-media">' + media + '</div>' +
         '<div class="project-body"><p class="project-cat">' + esc(p.category) + '</p>' +
         '<h3><button type="button" data-project-open="' + esc(p._id) + '">' + esc(p.title) + '</button></h3>' +

@@ -84,6 +84,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(2, 160, 160, 0.14), transparent 45%);
 }
 .card-hover:hover::before { opacity: 1; }
+
+/* Tilt FX (JS-driven, fine-pointer only): smooth settle + magnetic buttons */
+[data-tilt] { transform-style: preserve-3d; transition: transform 0.35s ease, border-color 0.3s ease, box-shadow 0.3s ease; will-change: transform; }
+.btn.magnetic { transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.2s ease; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .skip-link {
