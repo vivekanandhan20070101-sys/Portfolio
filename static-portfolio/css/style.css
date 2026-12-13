@@ -404,6 +404,14 @@ dialog.cert-dialog::backdrop { background: rgba(0,0,0,0.82); backdrop-filter: bl
   box-shadow: 0 12px 32px -8px rgba(2,160,160,0.8); transition: transform 0.2s ease, background 0.2s ease;
 }
 .chat-fab:hover { background: var(--teal-bright); transform: translateY(-2px); }
+.whatsapp-fab {
+  position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 119;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #25d366; color: #fff; display: grid; place-items: center;
+  box-shadow: 0 12px 32px -8px rgba(37, 211, 102, 0.65);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.whatsapp-fab:hover { background: #1fb857; color: #fff; transform: translateY(-2px); }
 .chat-panel {
   position: fixed; right: 1.25rem; bottom: 5.6rem; z-index: 120;
   width: min(380px, calc(100vw - 2rem)); height: min(540px, 72svh);

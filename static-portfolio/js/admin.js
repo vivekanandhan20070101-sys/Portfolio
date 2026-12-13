@@ -163,10 +163,29 @@
       var topPagesHtml = (v.topPages && v.topPages.length)
         ? '<div style="margin-top:1rem"><strong>Top pages</strong><ul style="margin-top:0.4rem;display:grid;gap:0.25rem">' + v.topPages.map(function (t) { return '<li>' + esc(t.path) + ' — ' + esc(t.count) + ' view' + (t.count === 1 ? '' : 's') + '</li>'; }).join('') + '</ul></div>'
         : '';
+      var chartHtml = '';
+      (function () {
+        var byDate = {};
+        (v.last7Days || []).forEach(function (d) { byDate[d.date] = d.count; });
+        var days = [];
+        var now = new Date();
+        for (var i = 6; i >= 0; i--) {
+          var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+          var key = d.toISOString().slice(0, 10);
+          days.push({ date: key, count: byDate[key] || 0, label: d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' }), dayNum: String(d.getUTCDate()) });
+        }
+        var max = Math.max.apply(null, days.map(function (d) { return d.count; }).concat([1]));
+        chartHtml = '<div style="margin-top:1.2rem"><strong>Visitors — last 7 days</strong>' +
+          '<div class="visitor-chart" role="img" aria-label="Visitor bar chart for the last 7 days">' +
+          days.map(function (d) {
+            var h = d.count ? Math.max(10, Math.round((d.count / max) * 100)) : 3;
+            return '<div class="vc-col" title="' + esc(d.date) + ': ' + d.count + ' views"><span class="vc-count">' + d.count + '</span><div class="vc-bar" style="height:' + h + '%"></div><span class="vc-label">' + esc(d.label) + '<br>' + esc(d.dayNum) + '</span></div>';
+          }).join('') + '</div></div>';
+      })();
       c.innerHTML = '<div class="stats-grid">' + cards.map(function (x) {
         return '<button type="button" class="card card-hover stat-card" data-go="' + x.tab + '"><div class="stat-num">' + esc(x.num) + '</div><div class="stat-lbl">' + esc(x.lbl) + '</div></button>';
       }).join('') + '</div>' +
-        '<div class="card admin-note"><strong>How publishing works</strong><br>Content starts as a draft unless marked <em>Published</em>. The public site only ever shows published projects and certificates. Certificates appear instantly in the public catalog once published — no redeploy needed.' + topPagesHtml + '</div>';
+        '<div class="card admin-note"><strong>How publishing works</strong><br>Content starts as a draft unless marked <em>Published</em>. The public site only ever shows published projects and certificates. Certificates appear instantly in the public catalog once published — no redeploy needed.' + topPagesHtml + chartHtml + '</div>';
       $all('[data-go]', c).forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-go')); }); });
     } catch (e) { c.innerHTML = '<p class="form-error">' + esc(e.message) + '</p>'; }
   }
@@ -344,7 +363,7 @@
       '<div><label for="cfVStatus">Verification status</label><select class="field" id="cfVStatus">' + ['Verified', 'Pending', 'Unverified'].map(function (x) { return '<option ' + (x === v.verificationStatus ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
       '<div style="grid-column:1/-1">' + f('cfVUrl', 'Verification URL', v.verificationUrl, 'type="url" placeholder="https://… (optional)"') + '</div>' +
       '<div style="grid-column:1/-1"><label for="cfDesc">Description</label><textarea class="field" id="cfDesc">' + esc(v.description) + '</textarea></div>' +
-      '<div><label for="cfFile">Certificate file (PDF or image)</label><input class="field" id="cfFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" /><p class="hint" id="cfFileHint">Max 10 MB. ' + (isEdit ? 'Leave empty to keep the current file.' : '') + '</p></div>' +
+      '<div><label for="cfFile">Certificate file (PDF or image)</label><input class="field" id="cfFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" ' + (isEdit ? '' : 'multiple') + ' /><p class="hint" id="cfFileHint">Max 10 MB each. ' + (isEdit ? 'Leave empty to keep the current file.' : 'Tip: select multiple files to create one certificate per file (title from filename; shared issuer/category/date; credential ID cleared).') + '</p></div>' +
       '<div><label for="cfThumb">Thumbnail image (optional)</label><input class="field" id="cfThumb" type="file" accept=".png,.jpg,.jpeg,.webp" /><p class="hint">Used on the public card. Defaults to the certificate image.</p></div>' +
       '</div>' +
       '<div class="check-row"><label><input type="checkbox" id="cfPub" ' + (v.isPublished ? 'checked' : '') + '> Published (visible publicly)</label>' +
@@ -356,8 +375,9 @@
   }
   function bindCertForm(editId, current) {
     $('#cfFile').addEventListener('change', function (e) {
-      var f = e.target.files[0];
-      if (f) $('#cfFileHint').textContent = 'Selected: ' + f.name;
+      var fs = e.target.files;
+      if (fs && fs.length > 1) $('#cfFileHint').textContent = fs.length + ' files selected — one certificate will be created per file.';
+      else if (fs && fs[0]) $('#cfFileHint').textContent = 'Selected: ' + fs[0].name;
     });
     $('#cfCancel').addEventListener('click', function () { editing.cert = null; renderTab('certificates'); });
     $('#cfPreviewBtn').addEventListener('click', function () {
@@ -377,6 +397,42 @@
       var file = $('#cfFile').files[0]; if (file) fd.append('file', file);
       var thumb = $('#cfThumb').files[0]; if (thumb) fd.append('thumbnail', thumb);
       var btn = $('#cfSubmit'); btn.disabled = true; setProgress(0);
+      // Multi-file create: one certificate per selected file (shared fields,
+      // title from filename, credential ID cleared). Sequential uploads with
+      // overall progress; per-file errors are reported, others still save.
+      var allFiles = Array.prototype.slice.call($('#cfFile').files || []);
+      if (!editId && allFiles.length > 1) {
+        var okCount = 0, failCount = 0, firstErr = '';
+        for (var i = 0; i < allFiles.length; i++) {
+          var mfd = new FormData();
+          var fname = allFiles[i].name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+          mfd.append('title', fname || 'Untitled Certificate');
+          mfd.append('issuer', $('#cfIssuer').value);
+          mfd.append('category', $('#cfCat').value);
+          mfd.append('issueDate', $('#cfDate').value);
+          mfd.append('credentialId', '');
+          mfd.append('verificationStatus', $('#cfVStatus').value);
+          mfd.append('verificationUrl', $('#cfVUrl').value);
+          mfd.append('description', $('#cfDesc').value);
+          mfd.append('isPublished', String($('#cfPub').checked));
+          mfd.append('allowDownload', String($('#cfDl').checked));
+          mfd.append('file', allFiles[i]);
+          try {
+            await upload('POST', '/api/admin/certificates', mfd, function (p) {
+              setProgress(Math.round(((i + p / 100) / allFiles.length) * 100));
+            });
+            okCount++;
+          } catch (ex) { failCount++; if (!firstErr) firstErr = ex.message; }
+        }
+        setProgress(null); btn.disabled = false;
+        if (okCount > 0) {
+          toast('Created ' + okCount + ' certificate(s)' + (failCount ? ' — ' + failCount + ' failed: ' + firstErr : '.'));
+          editing.cert = null; renderTab('certificates');
+        } else {
+          toast(firstErr || 'Upload failed.', 'error');
+        }
+        return;
+      }
       try {
         if (editId) await upload('PUT', '/api/admin/certificates/' + editId, fd, setProgress);
         else await upload('POST', '/api/admin/certificates', fd, setProgress);

@@ -32,7 +32,8 @@ export const me = (req, res) => res.json({ admin: { id: req.admin._id, name: req
 
 export const stats = asyncHandler(async (_req, res) => {
   const startToday = new Date(); startToday.setUTCHours(0, 0, 0, 0);
-  const [projects, certificates, publishedCerts, skills, messages, unread, visitorsTotal, visitorsToday, uniqueAgg, topPages] = await Promise.all([
+  const sevenDaysAgo = new Date(startToday); sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
+  const [projects, certificates, publishedCerts, skills, messages, unread, visitorsTotal, visitorsToday, uniqueAgg, topPages, visitorsByDay] = await Promise.all([
     Project.countDocuments(), Certificate.countDocuments(), Certificate.countDocuments({ isPublished: true }),
     Skill.countDocuments(), ContactMessage.countDocuments(), ContactMessage.countDocuments({ isRead: false }),
     Visitor.countDocuments(), Visitor.countDocuments({ createdAt: { $gte: startToday } }),
@@ -42,6 +43,12 @@ export const stats = asyncHandler(async (_req, res) => {
       { $sort: { count: -1 } }, { $limit: 5 },
       { $project: { _id: 0, path: '$_id', count: 1 } },
     ]),
+    Visitor.aggregate([
+      { $match: { createdAt: { $gte: sevenDaysAgo } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, date: '$_id', count: 1 } },
+    ]),
   ]);
   res.json({
     projects, certificates, publishedCerts, skills, messages, unreadMessages: unread,
@@ -50,6 +57,7 @@ export const stats = asyncHandler(async (_req, res) => {
       today: visitorsToday,
       unique: uniqueAgg[0]?.n || 0,
       topPages,
+      last7Days: visitorsByDay,
     },
   });
 });

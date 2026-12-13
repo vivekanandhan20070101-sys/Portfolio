@@ -84,6 +84,12 @@
 .confirm-box p { margin-top: 0.6rem; font-size: 0.94rem; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.4rem; flex-wrap: wrap; }
 
+.visitor-chart { display: flex; align-items: flex-end; gap: 0.6rem; height: 140px; margin-top: 0.9rem; padding-top: 1.4rem; border-top: 1px solid rgba(2,160,160,0.15); }
+.vc-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 0.3rem; min-width: 0; }
+.vc-count { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--teal-bright); }
+.vc-bar { width: min(38px, 80%); border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--gold), var(--teal)); transition: height 0.5s ease; }
+.vc-label { font-size: 0.68rem; color: var(--muted); text-align: center; line-height: 1.3; }
+
 @media (max-width: 1024px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
   .form-grid { grid-template-columns: 1fr; }
