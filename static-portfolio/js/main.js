@@ -112,13 +112,19 @@
   (function initPreloader() {
     var p = $('#preloader');
     if (!p) return;
+    // The inline splash script wires the "Open My Portfolio" button and a
+    // 2.8s auto-enter fallback; here we enter as soon as the page has
+    // loaded (min 750ms) so the gated hero entrance plays right away.
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var minWait = reduced ? 0 : 750;
     var start = Date.now(), done = false;
     function hide() {
       if (done) return; done = true;
       var wait = Math.max(0, minWait - (Date.now() - start));
-      setTimeout(function () { p.classList.add('done'); setTimeout(function () { p.remove(); }, 650); }, wait);
+      setTimeout(function () {
+        if (typeof window.__enterPortfolio === 'function') window.__enterPortfolio();
+        else { document.body.classList.add('loaded'); p.classList.add('done'); setTimeout(function () { p.remove(); }, 650); }
+      }, wait);
     }
     if (document.readyState === 'complete') hide();
     else window.addEventListener('load', hide, { once: true });
@@ -286,7 +292,7 @@
         var s = document.createElement('span');
         s.className = 'char';
         s.textContent = ch;
-        s.style.animationDelay = (1.0 + idx * 0.045) + 's';
+        s.style.animationDelay = (0.18 + idx * 0.045) + 's';
         idx++;
         w.appendChild(s);
       });

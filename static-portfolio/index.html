@@ -27,11 +27,12 @@
   <div id="scrollProgress" aria-hidden="true"></div>
   <div id="preloader" role="status" aria-label="Loading portfolio">
     <div class="pre-inner">
-      <span class="brand-mark pre-logo" aria-hidden="true">V<i>.</i></span>
-      <p class="pre-name" data-profile="name">Vivekanandhan S.</p>
+      <p class="pre-title gradient-text">Vivek</p>
+      <button class="btn btn-primary pre-enter" id="preEnter" type="button">Open My Portfolio</button>
       <div class="pre-bar" aria-hidden="true"><span></span></div>
     </div>
   </div>
+  <script>(function(){window.__enterPortfolio=function(){if(window.__entered)return;window.__entered=true;document.body.classList.add('loaded');var p=document.getElementById('preloader');if(p){p.classList.add('done');setTimeout(function(){p.remove();},650);}};var b=document.getElementById('preEnter');if(b)b.addEventListener('click',window.__enterPortfolio);setTimeout(window.__enterPortfolio,2800);})();</script>
   <noscript><style>#preloader{display:none}</style></noscript>
 
   <header class="site-header" id="siteHeader">
