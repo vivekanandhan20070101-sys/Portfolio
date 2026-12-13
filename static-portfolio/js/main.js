@@ -270,6 +270,24 @@
     track.innerHTML = '<div class="marquee-inner">' + inner + '</div><div class="marquee-inner" aria-hidden="true">' + inner + '</div>';
   }
 
+  /* ── Hero name letter-by-letter entrance ───────────────────── */
+  function splitHeroName() {
+    var el = document.querySelector('.hero h1 .gradient-text');
+    if (!el) return;
+    var txt = String(state.profile.name || '').trim() || el.textContent.trim();
+    if (el.dataset.splitText === txt && el.querySelector('.char')) return;
+    el.dataset.splitText = txt;
+    el.textContent = '';
+    txt.split('').forEach(function (ch, i) {
+      var s = document.createElement('span');
+      s.className = 'char';
+      s.textContent = ch === ' ' ? ' ' : ch;
+      s.style.animationDelay = (1.0 + i * 0.045) + 's';
+      el.appendChild(s);
+    });
+  }
+  splitHeroName();
+
   /* ── Hero typewriter (roles cycle; static for reduced motion) ── */
   (function initTypedRole() {
     var el = $('#typedRole');
@@ -427,6 +445,7 @@
     if (results[2].status === 'fulfilled' && Array.isArray(results[2].value)) state.projects = results[2].value;
     if (results[3].status === 'fulfilled' && results[3].value) state.certCount = results[3].value.total;
     renderProfile();
+    splitHeroName();
     if (typeof window.__typedRoleRefresh === 'function') window.__typedRoleRefresh();
     renderSkills();
     buildMarquee();

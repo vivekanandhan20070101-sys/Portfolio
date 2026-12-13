@@ -52,7 +52,7 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
   /* Hero intro: no entrance/float/shine/cursor motion at all */
-  .hero-copy > *, .hero-photo, .photo-card, .photo-card::after, .typed-cursor { animation: none !important; }
+  .hero-copy > *, .hero-photo, .photo-card, .photo-card::after, .typed-cursor, .hero h1 .char, #particles, .light-lines { animation: none !important; }
   #preloader, .marquee-track { animation: none !important; }
   .photo-glow, .float-chip { animation: none !important; }
   #preloader { display: none; }
