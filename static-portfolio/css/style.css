@@ -63,6 +63,27 @@ p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .container { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
+
+/* Scroll progress bar (JS sets width %) */
+#scrollProgress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 160;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  box-shadow: 0 0 12px rgba(2, 160, 160, 0.7);
+}
+
+/* Hero statistics strip (counts filled from live API data) */
+.hero-stats { display: flex; flex-wrap: wrap; gap: 1rem 2.4rem; margin-top: 2.1rem; padding-top: 1.35rem; border-top: 1px solid rgba(2, 160, 160, 0.18); }
+.hero-stats dt { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; line-height: 1; color: var(--white); }
+.hero-stats dd { margin: 0.4rem 0 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+/* Spotlight hover on cards (JS sets --mx/--my from cursor position) */
+.card-hover { position: relative; }
+.card-hover::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(2, 160, 160, 0.14), transparent 45%);
+}
+.card-hover:hover::before { opacity: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .skip-link {

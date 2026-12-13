@@ -14,7 +14,15 @@
   var navToggle = $('#navToggle');
   var navMenu = $('#navMenu');
   if (header) {
-    function onScrollHeader() { header.classList.toggle('scrolled', window.scrollY > 24); }
+    var scrollProgress = $('#scrollProgress');
+    function onScrollHeader() {
+      header.classList.toggle('scrolled', window.scrollY > 24);
+      if (scrollProgress) {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        scrollProgress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+      }
+    }
     window.addEventListener('scroll', onScrollHeader, { passive: true });
     onScrollHeader();
   }
@@ -32,6 +40,32 @@
         navToggle.setAttribute('aria-expanded', 'false');
       }
     });
+  }
+
+  /* ── Spotlight hover (cursor-tracked glow on cards) ────────── */
+  if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.card-hover');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    }, { passive: true });
+  }
+
+  /* ── Animated stat counters (hero strip) ───────────────────── */
+  function animateStat(el, target) {
+    if (!el) return;
+    target = Number(target) || 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = String(target); return; }
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / 900);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   /* ── Reveal on scroll (CSS disables for reduced motion) ────── */
@@ -302,15 +336,21 @@
 
   /* ── Boot: load dynamic data ───────────────────────────────── */
   loadResume();
-  Promise.allSettled([apiGet('/api/profile'), apiGet('/api/skills'), apiGet('/api/projects')]).then(function (results) {
+  Promise.allSettled([
+    apiGet('/api/profile'), apiGet('/api/skills'), apiGet('/api/projects'), apiGet('/api/certificates?limit=1'),
+  ]).then(function (results) {
     if (results[0].status === 'fulfilled' && results[0].value && results[0].value.name) {
       state.profile = Object.assign({}, state.profile, results[0].value);
     }
     if (results[1].status === 'fulfilled' && Array.isArray(results[1].value)) state.skills = results[1].value;
     if (results[2].status === 'fulfilled' && Array.isArray(results[2].value)) state.projects = results[2].value;
+    if (results[3].status === 'fulfilled' && results[3].value) state.certCount = results[3].value.total;
     renderProfile();
     if (typeof window.__typedRoleRefresh === 'function') window.__typedRoleRefresh();
     renderSkills();
     if (typeof window.renderProjects === 'function') window.renderProjects();
+    animateStat($('#statProjects'), state.projects.length);
+    animateStat($('#statSkills'), state.skills.length);
+    animateStat($('#statCerts'), state.certCount || 0);
   });
 })();
