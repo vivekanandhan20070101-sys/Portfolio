@@ -355,7 +355,7 @@
     }
     return '<form class="card admin-form" id="certForm"><h3 style="font-size:1.15rem">' + (isEdit ? 'Edit certificate' : 'Add certificate') + '</h3>' +
       '<div class="form-grid">' +
-      f('cfTitle', 'Certificate title *', v.title, 'required') +
+      f('cfTitle', 'Certificate title', v.title, 'placeholder="Leave empty when uploading files — title comes from the filename"') +
       f('cfIssuer', 'Issuing organization *', v.issuer, 'required') +
       '<div><label for="cfCat">Category</label><select class="field" id="cfCat">' + cats.map(function (x) { return '<option ' + (x === v.category ? 'selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
       f('cfDate', 'Issue date', v.issueDate, 'type="date"') +
@@ -388,8 +388,12 @@
     });
     $('#certForm').addEventListener('submit', async function (e) {
       e.preventDefault();
+      var hasFiles = ($('#cfFile').files || []).length > 0;
+      if (!$('#cfTitle').value.trim() && !hasFiles) { toast('Enter a certificate title or choose a file.', 'error'); return; }
       var fd = new FormData();
-      fd.append('title', $('#cfTitle').value); fd.append('issuer', $('#cfIssuer').value);
+      var titleVal = $('#cfTitle').value.trim();
+      if (!titleVal && $('#cfFile').files[0]) titleVal = $('#cfFile').files[0].name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      fd.append('title', titleVal); fd.append('issuer', $('#cfIssuer').value);
       fd.append('category', $('#cfCat').value); fd.append('issueDate', $('#cfDate').value);
       fd.append('credentialId', $('#cfCred').value); fd.append('verificationStatus', $('#cfVStatus').value);
       fd.append('verificationUrl', $('#cfVUrl').value); fd.append('description', $('#cfDesc').value);
