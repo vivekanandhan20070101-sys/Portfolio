@@ -278,12 +278,21 @@
     if (el.dataset.splitText === txt && el.querySelector('.char')) return;
     el.dataset.splitText = txt;
     el.textContent = '';
-    txt.split('').forEach(function (ch, i) {
-      var s = document.createElement('span');
-      s.className = 'char';
-      s.textContent = ch === ' ' ? ' ' : ch;
-      s.style.animationDelay = (1.0 + i * 0.045) + 's';
-      el.appendChild(s);
+    var idx = 0;
+    txt.split(' ').forEach(function (word, wi, words) {
+      var w = document.createElement('span');
+      w.className = 'word';
+      word.split('').forEach(function (ch) {
+        var s = document.createElement('span');
+        s.className = 'char';
+        s.textContent = ch;
+        s.style.animationDelay = (1.0 + idx * 0.045) + 's';
+        idx++;
+        w.appendChild(s);
+      });
+      el.appendChild(w);
+      idx++; // account for the space
+      if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
     });
   }
   splitHeroName();

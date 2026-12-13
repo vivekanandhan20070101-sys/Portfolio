@@ -537,6 +537,7 @@ dialog.cert-dialog::backdrop { background: rgba(0,0,0,0.82); backdrop-filter: bl
 .hero-photo { animation: heroIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.05s backwards; }
 /* Name letter-by-letter (JS splits text into .char spans, delays inline) */
 .hero h1 .char { display: inline-block; animation: heroIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero h1 .word { white-space: nowrap; }
 /* Background layers fade in after the preloader lifts */
 @keyframes fadeTo65 { from { opacity: 0; } to { opacity: 0.65; } }
 @keyframes fadeTo1 { from { opacity: 0; } to { opacity: 1; } }
