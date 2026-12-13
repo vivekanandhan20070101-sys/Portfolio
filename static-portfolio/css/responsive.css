@@ -54,5 +54,6 @@
   /* Hero intro: no entrance/float/shine/cursor motion at all */
   .hero-copy > *, .hero-photo, .photo-card, .photo-card::after, .typed-cursor { animation: none !important; }
   #preloader, .marquee-track { animation: none !important; }
+  .photo-glow, .float-chip { animation: none !important; }
   #preloader { display: none; }
 }
