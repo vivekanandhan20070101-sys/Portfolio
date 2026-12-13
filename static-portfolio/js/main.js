@@ -107,6 +107,47 @@
     $all('.reveal').forEach(function (el) { el.classList.add('in'); });
   }
 
+  /* ── Preloader intro (min display, then fade out; CSS also
+        auto-hides as a safety fallback if JS is slow) ────────── */
+  (function initPreloader() {
+    var p = $('#preloader');
+    if (!p) return;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var minWait = reduced ? 0 : 750;
+    var start = Date.now(), done = false;
+    function hide() {
+      if (done) return; done = true;
+      var wait = Math.max(0, minWait - (Date.now() - start));
+      setTimeout(function () { p.classList.add('done'); setTimeout(function () { p.remove(); }, 650); }, wait);
+    }
+    if (document.readyState === 'complete') hide();
+    else window.addEventListener('load', hide, { once: true });
+    setTimeout(hide, 2600);
+  })();
+
+  /* ── Glass dock scroll-spy (active section highlighting) ───── */
+  (function dockSpy() {
+    var items = $all('.dock-item[data-dock]');
+    if (!items.length) return;
+    function setActive(key) {
+      items.forEach(function (i) { i.classList.toggle('active', i.getAttribute('data-dock') === key); });
+    }
+    var path = location.pathname;
+    if (path.indexOf('projects.html') !== -1) { setActive('projects'); return; }
+    if (path.indexOf('certificates.html') !== -1) { setActive('certificates'); return; }
+    if (path.indexOf('admin.html') !== -1) return;
+    setActive('home');
+    if ('IntersectionObserver' in window) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id || 'home'); });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      ['home', 'about', 'skills', 'projects', 'github', 'certificates', 'education', 'contact'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) spy.observe(el);
+      });
+    }
+  })();
+
   /* ── Light Lines background (Vengeance UI adaptation) ─────── */
   if (window.initLightLines) window.initLightLines($('#lightLines'), { speedMultiplier: 0.7, lightsOpacity: 0.55, linesOpacity: 0.06 });
 
@@ -216,6 +257,17 @@
       }).join('');
       return '<article class="card card-hover"><div class="skill-cat-head"><h3>' + esc(cat) + '</h3></div><ul class="chips">' + chips + '</ul></article>';
     }).join('');
+  }
+
+  /* ── Skills marquee (built from live skills; static fallback in HTML) ── */
+  function buildMarquee() {
+    var track = $('#marqueeTrack');
+    if (!track || !state.skills.length) return;
+    var seen = {}, names = [];
+    state.skills.forEach(function (s) { if (!seen[s.name]) { seen[s.name] = 1; names.push(s.name); } });
+    if (!names.length) return;
+    var inner = names.map(function (n) { return '<span class="marquee-item">' + esc(n) + '</span><span class="marquee-sep" aria-hidden="true"></span>'; }).join('');
+    track.innerHTML = '<div class="marquee-inner">' + inner + '</div><div class="marquee-inner" aria-hidden="true">' + inner + '</div>';
   }
 
   /* ── Hero typewriter (roles cycle; static for reduced motion) ── */
@@ -377,6 +429,7 @@
     renderProfile();
     if (typeof window.__typedRoleRefresh === 'function') window.__typedRoleRefresh();
     renderSkills();
+    buildMarquee();
     if (typeof window.renderProjects === 'function') window.renderProjects();
     animateStat($('#statProjects'), state.projects.length);
     animateStat($('#statSkills'), state.skills.length);

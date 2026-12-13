@@ -12,6 +12,9 @@
 }
 @media (max-width: 768px) {
   .section { padding: 4.2rem 0; }
+  /* Dock sits above the corner FABs on small screens */
+  .glass-dock { bottom: 5.4rem; }
+  .dock-item { width: 44px; height: 44px; }
   .nav-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; }
   .nav-links {
     display: none; position: absolute; top: var(--header-h); left: 1rem; right: 1rem;
@@ -50,4 +53,6 @@
   .reveal { opacity: 1; transform: none; }
   /* Hero intro: no entrance/float/shine/cursor motion at all */
   .hero-copy > *, .hero-photo, .photo-card, .photo-card::after, .typed-cursor { animation: none !important; }
+  #preloader, .marquee-track { animation: none !important; }
+  #preloader { display: none; }
 }
