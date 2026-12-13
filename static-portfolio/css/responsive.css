@@ -14,6 +14,7 @@
   .section { padding: 4.2rem 0; }
   /* Dock sits above the corner FABs on small screens */
   .glass-dock { bottom: 5.4rem; }
+  .site-footer { padding-bottom: 11rem; }
   .dock-item { width: 44px; height: 44px; }
   .nav-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; }
   .nav-links {
