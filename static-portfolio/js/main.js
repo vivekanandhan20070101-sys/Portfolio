@@ -20,7 +20,7 @@
       if (scrollProgress) {
         var doc = document.documentElement;
         var max = doc.scrollHeight - doc.clientHeight;
-        scrollProgress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+        scrollProgress.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
       }
     }
     window.addEventListener('scroll', onScrollHeader, { passive: true });
